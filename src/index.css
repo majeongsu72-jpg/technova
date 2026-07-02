@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────
+   디자인 토큰 (Design Tokens)
+   사이트 전체에서 쓰는 색·글꼴·애니메이션을
+   한 곳에서 정의하는 "디자인 시스템"의 기반.
+   여기 값을 바꾸면 사이트 전체가 함께 바뀐다.
+   ───────────────────────────────────────────── */
+@theme {
+  --font-sans:
+    "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo",
+    "Noto Sans KR", "Malgun Gothic", sans-serif;
+
+  /* 배경 계층 */
+  --color-void: #05060f;
+  --color-deep: #0a0d1f;
+  --color-card: #0e1128;
+  --color-line: #252a52;
+
+  /* 텍스트 */
+  --color-body: #e8ebff;
+  --color-muted: #9aa2cf;
+
+  /* 포인트 컬러 */
+  --color-cyan: #3ee6ff;
+  --color-violet: #8b7bff;
+  --color-pink: #ff6ec7;
+  --color-amber: #ffc857;
+  --color-lime: #a3f24b;
+  --color-sky: #5aa6ff;
+
+  --animate-marquee: marquee 36s linear infinite;
+  --animate-pulse-slow: pulse 4s ease-in-out infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-void);
+  color: var(--color-body);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection {
+  background-color: var(--color-violet);
+  color: white;
+}
+
+/* 스크롤바도 테마에 맞게 */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-void);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-line);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3a4180;
+}
+
+/* ── 재사용 유틸리티 ── */
+
+/* 유리처럼 반투명한 카드 배경 (글래스모피즘) */
+@utility glass {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.06),
+    rgba(255, 255, 255, 0.02)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+}
+
+/* 그라디언트 글자 */
+@utility text-gradient {
+  background: linear-gradient(
+    100deg,
+    var(--color-cyan) 0%,
+    var(--color-violet) 50%,
+    var(--color-pink) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 움직임을 줄이고 싶은 사용자를 배려 */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
