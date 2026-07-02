@@ -3,6 +3,11 @@
 생성형 AI, 양자 컴퓨팅, 휴머노이드 로봇, 공간 컴퓨팅, 자율주행, 우주 기술을
 초보자 눈높이에서 설명하는 한국어 웹사이트입니다.
 
+**🌐 공개된 사이트: <https://majeongsu72-jpg.github.io/technova/>**
+
+`main` 브랜치에 코드를 올리면(push) GitHub Actions가 자동으로 다시 배포합니다
+(설정: `.github/workflows/deploy.yml`, 보통 1~2분 소요).
+
 ## 실행 방법 (이 두 줄이면 됩니다)
 
 터미널(명령 프롬프트)을 이 폴더에서 열고:
