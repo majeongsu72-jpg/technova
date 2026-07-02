@@ -1,9 +1,8 @@
 @import "tailwindcss";
 
 /* ─────────────────────────────────────────────
-   디자인 토큰 (Design Tokens)
-   사이트 전체에서 쓰는 색·글꼴·애니메이션을
-   한 곳에서 정의하는 "디자인 시스템"의 기반.
+   디자인 토큰 — "다크 에디토리얼" 시스템
+   순검정 배경 + 샴페인 골드 단일 포인트 + 세리프 서체.
    여기 값을 바꾸면 사이트 전체가 함께 바뀐다.
    ───────────────────────────────────────────── */
 @theme {
@@ -11,27 +10,22 @@
     "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
     system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo",
     "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --font-serif:
+    "Playfair Display", "Noto Serif KR", "Apple SD Gothic Neo", Georgia, serif;
 
-  /* 배경 계층 */
-  --color-void: #05060f;
-  --color-deep: #0a0d1f;
-  --color-card: #0e1128;
-  --color-line: #252a52;
+  /* 배경 */
+  --color-void: #070706;
+  --color-panel: #0d0c0a;
 
-  /* 텍스트 */
-  --color-body: #e8ebff;
-  --color-muted: #9aa2cf;
+  /* 텍스트 — 따뜻한 크림/웜그레이 */
+  --color-cream: #eae3d4;
+  --color-muted: #8d8577;
 
-  /* 포인트 컬러 */
-  --color-cyan: #3ee6ff;
-  --color-violet: #8b7bff;
-  --color-pink: #ff6ec7;
-  --color-amber: #ffc857;
-  --color-lime: #a3f24b;
-  --color-sky: #5aa6ff;
+  /* 포인트 — 샴페인 골드 */
+  --color-gold: #c9a26e;
+  --color-brass: #7a5f3d;
 
-  --animate-marquee: marquee 36s linear infinite;
-  --animate-pulse-slow: pulse 4s ease-in-out infinite;
+  --animate-marquee: marquee 50s linear infinite;
 
   @keyframes marquee {
     from {
@@ -49,56 +43,81 @@ html {
 
 body {
   background-color: var(--color-void);
-  color: var(--color-body);
+  color: var(--color-cream);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  /* 한국어 단어가 중간에 끊기지 않도록 (어절 단위 줄바꿈) */
+  word-break: keep-all;
+}
+
+/* 필름 그레인 — 화면 전체에 아주 옅은 노이즈 질감 */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.045;
+  mix-blend-mode: overlay;
 }
 
 ::selection {
-  background-color: var(--color-violet);
-  color: white;
+  background-color: var(--color-gold);
+  color: var(--color-void);
 }
 
-/* 스크롤바도 테마에 맞게 */
 ::-webkit-scrollbar {
-  width: 10px;
+  width: 6px;
 }
 ::-webkit-scrollbar-track {
   background: var(--color-void);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-line);
-  border-radius: 8px;
+  background: #2b2822;
+  border-radius: 0;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3a4180;
+  background: var(--color-brass);
 }
 
 /* ── 재사용 유틸리티 ── */
 
-/* 유리처럼 반투명한 카드 배경 (글래스모피즘) */
-@utility glass {
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.06),
-    rgba(255, 255, 255, 0.02)
-  );
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(14px);
+/* 아주 작은 대문자 라벨 (에디토리얼 마이크로 타이포) */
+@utility label {
+  font-size: 0.6875rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  font-weight: 500;
 }
 
-/* 그라디언트 글자 */
-@utility text-gradient {
-  background: linear-gradient(
-    100deg,
-    var(--color-cyan) 0%,
-    var(--color-violet) 50%,
-    var(--color-pink) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* 1px 헤어라인 색 — border-hairline 형태로 사용 */
+@utility border-hairline {
+  border-color: rgba(234, 227, 212, 0.1);
+}
+
+/* 골드 테두리의 각진 아웃라인 버튼 */
+@utility btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  border: 1px solid rgba(234, 227, 212, 0.25);
+  padding: 1rem 2rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--color-cream);
+  transition:
+    border-color 0.4s,
+    background-color 0.4s,
+    color 0.4s;
+}
+.btn-outline:hover {
+  border-color: var(--color-gold);
+  background-color: rgba(201, 162, 110, 0.08);
+  color: var(--color-gold);
 }
 
 /* 움직임을 줄이고 싶은 사용자를 배려 */

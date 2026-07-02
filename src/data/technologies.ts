@@ -14,8 +14,6 @@ export interface Technology {
   name: string
   english: string
   icon: LucideIcon
-  /** 디자인 토큰의 포인트 컬러 (index.css @theme 참고) */
-  color: string
   tagline: string
   summary: string
   definition: string
@@ -32,7 +30,6 @@ export const technologies: Technology[] = [
     name: '생성형 AI',
     english: 'Generative AI',
     icon: Sparkles,
-    color: 'var(--color-cyan)',
     tagline: '글·그림·영상·코드를 스스로 만들어내는 인공지능',
     summary:
       '방대한 데이터로 학습해 사람처럼 대화하고, 새로운 콘텐츠를 창작하는 AI. 지금 가장 빠르게 세상을 바꾸고 있는 기술입니다.',
@@ -59,7 +56,6 @@ export const technologies: Technology[] = [
     name: '양자 컴퓨팅',
     english: 'Quantum Computing',
     icon: Atom,
-    color: 'var(--color-violet)',
     tagline: '0과 1을 동시에 다루는 완전히 새로운 계산 방식',
     summary:
       '양자역학의 원리를 이용해, 기존 슈퍼컴퓨터로는 수만 년 걸릴 계산을 몇 분 만에 풀어내는 것을 목표로 하는 차세대 컴퓨터입니다.',
@@ -86,7 +82,6 @@ export const technologies: Technology[] = [
     name: '휴머노이드 로봇',
     english: 'Humanoid Robot',
     icon: Bot,
-    color: 'var(--color-pink)',
     tagline: 'AI라는 두뇌에 사람을 닮은 몸을 달아주다',
     summary:
       '사람의 몸 구조를 닮아, 사람을 위해 만들어진 공간(공장·창고·가정)에서 그대로 일할 수 있는 로봇입니다.',
@@ -113,7 +108,6 @@ export const technologies: Technology[] = [
     name: '공간 컴퓨팅',
     english: 'Spatial Computing (AR/VR)',
     icon: Glasses,
-    color: 'var(--color-amber)',
     tagline: '화면 밖으로 나온 컴퓨터, 현실 위에 그려지는 디지털',
     summary:
       '안경이나 헤드셋을 쓰면 눈앞의 현실 공간 위에 디지털 화면과 3D 콘텐츠가 겹쳐 보이는 기술입니다.',
@@ -140,7 +134,6 @@ export const technologies: Technology[] = [
     name: '자율주행',
     english: 'Autonomous Driving',
     icon: CarFront,
-    color: 'var(--color-lime)',
     tagline: '운전대를 잡지 않아도 도시를 달리는 자동차',
     summary:
       '카메라·레이더·라이다로 세상을 인식하고 AI가 판단해 스스로 달리는 자동차. 이미 미국 여러 도시에서 무인 택시가 유료로 달리고 있습니다.',
@@ -167,7 +160,6 @@ export const technologies: Technology[] = [
     name: '우주 기술',
     english: 'Space Technology',
     icon: Rocket,
-    color: 'var(--color-sky)',
     tagline: '로켓 재사용이 연 뉴 스페이스 시대',
     summary:
       '한 번 쓰고 버리던 로켓을 비행기처럼 재사용하면서 우주로 가는 비용이 극적으로 낮아졌고, 민간 기업이 주도하는 우주 산업이 폭발적으로 성장 중입니다.',

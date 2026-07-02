@@ -1,18 +1,99 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Float, MeshDistortMaterial, PointMaterial, Points } from '@react-three/drei'
 import * as THREE from 'three'
 
-/** 별처럼 흩뿌려진 입자들 — 천천히 회전한다 */
-function ParticleField() {
+/** 금빛 입자로 이루어진 DNA 이중 나선 */
+function GoldenHelix() {
+  const spin = useRef<THREE.Group>(null)
+
+  const { positions, colors } = useMemo(() => {
+    const pts: number[] = []
+    const cols: number[] = []
+    const gold = new THREE.Color('#e0b57f')
+    const amber = new THREE.Color('#7c4f22')
+    const cream = new THREE.Color('#fff3da')
+
+    const turns = 4.5
+    const height = 12
+    const radius = 1.15
+    const perStrand = 1100
+
+    // 두 가닥의 나선
+    for (let s = 0; s < 2; s++) {
+      for (let i = 0; i < perStrand; i++) {
+        const t = i / perStrand
+        const angle = t * Math.PI * 2 * turns + s * Math.PI
+        const r = radius + (Math.random() - 0.5) * 0.22
+        pts.push(
+          Math.cos(angle) * r + (Math.random() - 0.5) * 0.12,
+          (t - 0.5) * height + (Math.random() - 0.5) * 0.08,
+          Math.sin(angle) * r + (Math.random() - 0.5) * 0.12,
+        )
+        const c = gold.clone().lerp(s === 0 ? cream : amber, Math.random() * 0.85)
+        cols.push(c.r, c.g, c.b)
+      }
+    }
+
+    // 두 가닥을 잇는 가로대 (사다리 발판)
+    const rungs = 30
+    for (let i = 0; i <= rungs; i++) {
+      const t = i / rungs
+      const angle = t * Math.PI * 2 * turns
+      for (let j = 0; j <= 12; j++) {
+        const k = (j / 12) * 2 - 1 // -1 ~ 1
+        pts.push(
+          Math.cos(angle) * radius * k,
+          (t - 0.5) * height,
+          Math.sin(angle) * radius * k,
+        )
+        const c = amber.clone().lerp(gold, Math.random() * 0.7)
+        cols.push(c.r, c.g, c.b)
+      }
+    }
+
+    return {
+      positions: new Float32Array(pts),
+      colors: new Float32Array(cols),
+    }
+  }, [])
+
+  useFrame((_, delta) => {
+    if (spin.current) spin.current.rotation.y += delta * 0.16
+  })
+
+  // 바깥 group: 화면 대각선으로 기울임 / 안쪽 group: 나선 축 회전
+  return (
+    <group position={[1.4, 0, 0]} rotation={[0, 0, -0.6]}>
+      <group ref={spin}>
+        <points>
+          <bufferGeometry>
+            <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+            <bufferAttribute attach="attributes-color" args={[colors, 3]} />
+          </bufferGeometry>
+          <pointsMaterial
+            vertexColors
+            size={0.055}
+            sizeAttenuation
+            transparent
+            opacity={0.95}
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
+          />
+        </points>
+      </group>
+    </group>
+  )
+}
+
+/** 주변을 떠다니는 미세한 금빛 먼지 */
+function GoldDust() {
   const ref = useRef<THREE.Points>(null)
 
   const positions = useMemo(() => {
-    const count = 2200
+    const count = 1500
     const arr = new Float32Array(count * 3)
     for (let i = 0; i < count; i++) {
-      // 반지름 5~14 사이의 구 껍질에 고르게 분포
-      const r = 5 + Math.random() * 9
+      const r = 4 + Math.random() * 10
       const theta = Math.random() * Math.PI * 2
       const phi = Math.acos(2 * Math.random() - 1)
       arr[i * 3] = r * Math.sin(phi) * Math.cos(theta)
@@ -24,91 +105,29 @@ function ParticleField() {
 
   useFrame((_, delta) => {
     if (!ref.current) return
-    ref.current.rotation.y += delta * 0.02
-    ref.current.rotation.x += delta * 0.006
+    ref.current.rotation.y += delta * 0.012
+    ref.current.rotation.x += delta * 0.004
   })
 
   return (
-    <Points ref={ref} positions={positions} stride={3} frustumCulled={false}>
-      <PointMaterial
-        transparent
-        color="#8fd8ff"
-        size={0.045}
+    <points ref={ref} frustumCulled={false}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+      </bufferGeometry>
+      <pointsMaterial
+        color="#a87d48"
+        size={0.035}
         sizeAttenuation
+        transparent
+        opacity={0.5}
         depthWrite={false}
-        opacity={0.65}
+        blending={THREE.AdditiveBlending}
       />
-    </Points>
+    </points>
   )
 }
 
-/** 중앙의 일렁이는 에너지 구체 */
-function CoreOrb() {
-  const wireframe = useRef<THREE.Mesh>(null)
-
-  useFrame((state) => {
-    if (!wireframe.current) return
-    wireframe.current.rotation.y = -state.clock.elapsedTime * 0.12
-    wireframe.current.rotation.z = state.clock.elapsedTime * 0.05
-  })
-
-  return (
-    <Float speed={1.4} rotationIntensity={0.5} floatIntensity={1.1}>
-      <mesh scale={2}>
-        <icosahedronGeometry args={[1, 48]} />
-        <MeshDistortMaterial
-          color="#6d5dff"
-          emissive="#20125e"
-          emissiveIntensity={0.7}
-          roughness={0.2}
-          metalness={0.35}
-          distort={0.4}
-          speed={1.6}
-        />
-      </mesh>
-      {/* 구체를 감싸는 와이어프레임 */}
-      <mesh ref={wireframe} scale={2.55}>
-        <icosahedronGeometry args={[1, 1]} />
-        <meshBasicMaterial color="#3ee6ff" wireframe transparent opacity={0.12} />
-      </mesh>
-    </Float>
-  )
-}
-
-/** 구체 주위를 도는 얇은 궤도 링 */
-function OrbitRing({
-  radius,
-  tilt,
-  color,
-  speed,
-}: {
-  radius: number
-  tilt: number
-  color: string
-  speed: number
-}) {
-  const group = useRef<THREE.Group>(null)
-
-  useFrame((_, delta) => {
-    if (group.current) group.current.rotation.z += delta * speed
-  })
-
-  return (
-    <group ref={group} rotation={[tilt, 0.4, 0]}>
-      <mesh>
-        <torusGeometry args={[radius, 0.012, 8, 128]} />
-        <meshBasicMaterial color={color} transparent opacity={0.35} />
-      </mesh>
-      {/* 링 위를 도는 작은 점 */}
-      <mesh position={[radius, 0, 0]}>
-        <sphereGeometry args={[0.07, 16, 16]} />
-        <meshBasicMaterial color={color} />
-      </mesh>
-    </group>
-  )
-}
-
-/** 마우스를 따라 카메라가 살짝 기울어지는 패럴랙스 */
+/** 마우스를 따라 카메라가 아주 느리게 기울어지는 패럴랙스 */
 function Rig() {
   const mouse = useRef({ x: 0, y: 0 })
 
@@ -122,8 +141,8 @@ function Rig() {
   }, [])
 
   useFrame(({ camera }) => {
-    camera.position.x = THREE.MathUtils.lerp(camera.position.x, mouse.current.x * 0.7, 0.04)
-    camera.position.y = THREE.MathUtils.lerp(camera.position.y, mouse.current.y * 0.5, 0.04)
+    camera.position.x = THREE.MathUtils.lerp(camera.position.x, mouse.current.x * 0.5, 0.03)
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, mouse.current.y * 0.35, 0.03)
     camera.lookAt(0, 0, 0)
   })
 
@@ -134,17 +153,13 @@ function Rig() {
 export default function Hero3D() {
   return (
     <Canvas
-      camera={{ position: [0, 0, 7.5], fov: 42 }}
+      camera={{ position: [0, 0, 8], fov: 42 }}
       dpr={[1, 1.5]}
       gl={{ antialias: true, alpha: true }}
     >
-      <ambientLight intensity={0.5} />
-      <pointLight position={[6, 4, 6]} intensity={80} color="#3ee6ff" />
-      <pointLight position={[-6, -4, -2]} intensity={60} color="#ff6ec7" />
-      <ParticleField />
-      <CoreOrb />
-      <OrbitRing radius={3.3} tilt={1.25} color="#3ee6ff" speed={0.25} />
-      <OrbitRing radius={3.9} tilt={1.05} color="#ff6ec7" speed={-0.18} />
+      <fog attach="fog" args={['#070706', 8, 17]} />
+      <GoldenHelix />
+      <GoldDust />
       <Rig />
     </Canvas>
   )
